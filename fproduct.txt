@@ -1,0 +1,328 @@
+public class practproduct {
+
+    // Object Variable
+    public productpract__c product {get; set;}
+
+    // Product List
+    public List<productpract__c> productList {get; set;}
+
+    // Message
+    public String message {get; set;}
+
+    // Edit Mode
+    public Boolean isEdit {get; set;}
+
+    // Constructor
+    public practproduct() {
+
+        product = new productpract__c();
+
+        isEdit = false;
+
+        loadProducts();
+    }
+
+    // Load Products
+    public void loadProducts() {
+
+        productList = [
+
+            SELECT Id,
+                   pname__c,
+                   serialno__c,
+                   manufacture_date__c,
+                   expiry_date__c
+
+            FROM productpract__c
+
+            ORDER BY CreatedDate DESC
+        ];
+    }
+
+    // Save Product
+    public PageReference saveProduct() {
+
+        try {
+
+            // Alphabet Validation
+            if(product.pname__c == null ||
+
+               !Pattern.matches(
+               '^[A-Za-z ]+$',
+               product.pname__c)) {
+
+                message =
+                'Product Name should contain only alphabets!';
+                return null;
+            }
+
+            // Length Validation
+            if(product.pname__c.length() > 20) {
+
+                message =
+                'Product Name should not exceed 20 characters!';
+                return null;
+            }
+
+            // Serial Validation
+            if(String.isBlank(product.serialno__c)) {
+
+                message =
+                'Serial Number is required!';
+                return null;
+            }
+
+            // Date Validation
+            if(product.expiry_date__c <=
+               product.manufacture_date__c) {
+
+                message =
+                'Expiry Date must be greater than Manufacture Date!';
+                return null;
+            }
+
+            // Insert Product
+            insert product;
+
+            message =
+            'Product Added Successfully!';
+
+            // Clear Form
+            product = new productpract__c();
+
+            loadProducts();
+
+        } catch(Exception e) {
+
+            message =
+            'Error: ' + e.getMessage();
+        }
+
+        return null;
+    }
+
+    // Edit Product
+    public PageReference editProduct() {
+
+        String productId =
+
+        ApexPages.currentPage()
+        .getParameters()
+        .get('pid');
+
+        product =
+
+        [SELECT Id,
+                pname__c,
+                serialno__c,
+                manufacture_date__c,
+                expiry_date__c
+
+         FROM productpract__c
+
+         WHERE Id = :productId
+         LIMIT 1];
+
+        isEdit = true;
+
+        return null;
+    }
+
+    // Update Product
+    public PageReference updateProduct() {
+
+        try {
+
+            // Alphabet Validation
+            if(product.pname__c == null ||
+
+               !Pattern.matches(
+               '^[A-Za-z ]+$',
+               product.pname__c)) {
+
+                message =
+                'Product Name should contain only alphabets!';
+                return null;
+            }
+
+            // Length Validation
+            if(product.pname__c.length() > 20) {
+
+                message =
+                'Product Name should not exceed 20 characters!';
+                return null;
+            }
+
+            // Serial Validation
+            if(String.isBlank(product.serialno__c)) {
+
+                message =
+                'Serial Number is required!';
+                return null;
+            }
+
+            // Date Validation
+            if(product.expiry_date__c <=
+               product.manufacture_date__c) {
+
+                message =
+                'Expiry Date must be greater than Manufacture Date!';
+                return null;
+            }
+
+            // Update Product
+            update product;
+
+            message =
+            'Product Updated Successfully!';
+
+            // Reset Form
+            product = new productpract__c();
+
+            isEdit = false;
+
+            loadProducts();
+
+        } catch(Exception e) {
+
+            message =
+            'Error: ' + e.getMessage();
+        }
+
+        return null;
+    }
+
+    // Delete Product
+    public PageReference deleteProduct() {
+
+        String productId =
+
+        ApexPages.currentPage()
+        .getParameters()
+        .get('pid');
+
+        try {
+
+            productpract__c p =
+
+            [SELECT Id
+             FROM productpract__c
+             WHERE Id = :productId
+             LIMIT 1];
+
+            delete p;
+
+            message =
+            'Product Deleted Successfully!';
+
+            loadProducts();
+
+        } catch(Exception e) {
+
+            message =
+            'Error: ' + e.getMessage();
+        }
+
+        return null;
+    }
+}
+
+
+<apex:page controller="practproduct">
+
+    <apex:form >
+
+        <apex:pageBlock title="Product Inventory Management System">
+
+            <!-- Input Section -->
+            <apex:pageBlockSection columns="2">
+
+                <apex:inputText value="{!product.pname__c}"
+                    label="Product Name"/>
+
+                <apex:inputText value="{!product.serialno__c}"
+                    label="Serial No"/>
+
+                <apex:inputField value="{!product.manufacture_date__c}"/>
+
+                <apex:inputField value="{!product.expiry_date__c}"/>
+
+            </apex:pageBlockSection>
+
+            <!-- Buttons -->
+            <apex:pageBlockButtons location="bottom">
+
+                <!-- Add Button -->
+                <apex:commandButton value="Add Product"
+                    action="{!saveProduct}"
+                    rendered="{!!isEdit}"/>
+
+                <!-- Update Button -->
+                <apex:commandButton value="Update Product"
+                    action="{!updateProduct}"
+                    rendered="{!isEdit}"/>
+
+            </apex:pageBlockButtons>
+
+            <!-- Message -->
+            <apex:outputText value="{!message}"
+
+                style="color:red;
+                       font-weight:bold;
+                       font-size:14px;"/>
+
+            <br/><br/>
+
+            <!-- Product Table -->
+            <apex:pageBlockTable value="{!productList}"
+                var="p">
+
+                <apex:column value="{!p.pname__c}"
+                    headerValue="Product Name"/>
+
+                <apex:column value="{!p.serialno__c}"
+                    headerValue="Serial No"/>
+
+                <apex:column value="{!p.manufacture_date__c}"
+                    headerValue="Manufacture Date"/>
+
+                <apex:column value="{!p.expiry_date__c}"
+                    headerValue="Expiry Date"/>
+
+                <!-- Action Column -->
+                <apex:column headerValue="Action">
+
+                    <!-- Edit -->
+                    <apex:commandLink value="Edit"
+                        action="{!editProduct}">
+
+                        <apex:param name="pid"
+                            value="{!p.Id}"/>
+
+                    </apex:commandLink>
+
+                    &nbsp; | &nbsp;
+
+                    <!-- Delete -->
+                    <apex:commandLink value="Delete"
+                        action="{!deleteProduct}">
+
+                        <apex:param name="pid"
+                            value="{!p.Id}"/>
+
+                    </apex:commandLink>
+
+                </apex:column>
+
+            </apex:pageBlockTable>
+
+        </apex:pageBlock>
+
+    </apex:form>
+
+</apex:page>
+
+bdate__c > TODAY()  	Birth date cannot be future date.
+NOT(REGEX(dept__c,"^[a-zA-Z ]*$"))      	Department must contain alphabets only.
+eid__c <=0                   Employee ID must be greater than 0.
+NOT(REGEX(ename__c,"^[a-zA-Z ]*$"))            Employee name must contain alphabets only.

@@ -1,0 +1,1686 @@
+1.CC- Student Record Management System
+Develop an application in Salesforce using the Apex programming language and visual force page
+to manage student records (Name, Roll No, Class, Mobile No)stored in a custom object.
+
+public class practstud {
+
+}
+
+/* validation 1 — Only Alphabets in Name
+Rule Name
+Name_Alphabet_Validation
+Formula
+NOT(REGEX(Name , "^[A-Za-z ]*$"))
+Error Message
+Student Name should contain only alphabets.
+Error Location
+Field → Student Name
+
+Save.
+
+Validation 2 — Name Length
+Rule Name
+Name_Length_Validation
+Formula
+LEN(Name) > 20
+Error Message
+Student Name should not exceed 20 characters.
+
+Save.
+
+Validation 3 — Mobile Number
+Rule Name
+Mobile_Validation
+Formula
+NOT(REGEX(Mobile_No__c , "[0-9]{10}"))
+Error Message
+Mobile Number must contain exactly 10 digits.
+
+Save.
+
+Validation 4 — Roll Number Required
+
+Go to:
+
+Fields & Relationships → Roll No → Edit
+
+Check:
+
+Required
+
+Save.
+
+STEP 2 — Final Apex Code (Without Validations)
+
+Create Apex Class:
+
+StudentController
+
+Paste FULL code:
+
+public class StudentController {
+
+    // Object Variable
+    public Student__c student {get; set;}
+
+    // Student List
+    public List<Student__c> studentList {get; set;}
+
+    // Message
+    public String message {get; set;}
+
+    // Edit Mode
+    public Boolean isEdit {get; set;}
+
+    // Constructor
+    public StudentController() {
+
+        student = new Student__c();
+
+        isEdit = false;
+
+        loadStudents();
+    }
+
+    // Load Students
+    public void loadStudents() {
+
+        studentList = [
+
+            SELECT Id,
+                   Name,
+                   Roll_No__c,
+                   Class__c,
+                   Mobile_No__c
+
+            FROM Student__c
+
+            ORDER BY CreatedDate DESC
+        ];
+    }
+
+    // Save Student
+    public PageReference saveStudent() {
+
+        try {
+
+            insert student;
+
+            message =
+            'Student Added Successfully!';
+
+            student = new Student__c();
+
+            loadStudents();
+
+        } catch(Exception e) {
+
+            message =
+            'Error: ' + e.getMessage();
+        }
+
+        return null;
+    }
+
+    // Edit Student
+    public PageReference editStudent() {
+
+        String studentId =
+
+        ApexPages.currentPage()
+        .getParameters()
+        .get('sid');
+
+        student =
+
+        [SELECT Id,
+                Name,
+                Roll_No__c,
+                Class__c,
+                Mobile_No__c
+
+         FROM Student__c
+
+         WHERE Id = :studentId
+         LIMIT 1];
+
+        isEdit = true;
+
+        return null;
+    }
+
+    // Update Student
+    public PageReference updateStudent() {
+
+        try {
+
+            update student;
+
+            message =
+            'Student Updated Successfully!';
+
+            student = new Student__c();
+
+            isEdit = false;
+
+            loadStudents();
+
+        } catch(Exception e) {
+
+            message =
+            'Error: ' + e.getMessage();
+        }
+
+        return null;
+    }
+
+    // Delete Student
+    public PageReference deleteStudent() {
+
+        String studentId =
+
+        ApexPages.currentPage()
+        .getParameters()
+        .get('sid');
+
+        try {
+
+            Student__c s =
+
+            [SELECT Id
+             FROM Student__c
+             WHERE Id = :studentId
+             LIMIT 1];
+
+            delete s;
+
+            message =
+            'Student Deleted Successfully!';
+
+            loadStudents();
+
+        } catch(Exception e) {
+
+            message =
+            'Error: ' + e.getMessage();
+        }
+
+        return null;
+    }
+}
+STEP 3 — Final Visualforce Page
+
+Create Visualforce Page:
+
+StudentPage
+
+Paste FULL code:
+
+<apex:page controller="StudentController">
+
+    <apex:form>
+
+        <apex:pageBlock
+            title="Student Record Management System">
+
+            <apex:pageMessages />
+
+            <!-- Input Fields -->
+            <apex:pageBlockSection columns="2">
+
+                <apex:inputText
+                    value="{!student.Name}"
+                    label="Student Name"/>
+
+                <apex:inputText
+                    value="{!student.Roll_No__c}"
+                    label="Roll No"/>
+
+                <apex:inputText
+                    value="{!student.Class__c}"
+                    label="Class"/>
+
+                <apex:inputText
+                    value="{!student.Mobile_No__c}"
+                    label="Mobile No"/>
+
+            </apex:pageBlockSection>
+
+            <!-- Buttons -->
+            <apex:pageBlockButtons location="bottom">
+
+                <!-- Add -->
+                <apex:commandButton
+                    value="Add Student"
+                    action="{!saveStudent}"
+                    rendered="{!!isEdit}"/>
+
+                <!-- Update -->
+                <apex:commandButton
+                    value="Update Student"
+                    action="{!updateStudent}"
+                    rendered="{!isEdit}"/>
+
+            </apex:pageBlockButtons>
+
+            <!-- Message -->
+            <apex:outputText
+                value="{!message}"
+
+                style="color:red;
+                       font-weight:bold;
+                       font-size:14px;"/>
+
+            <br/><br/>
+
+            <!-- Student Table -->
+            <apex:pageBlockTable
+                value="{!studentList}"
+                var="s">
+
+                <apex:column
+                    value="{!s.Name}"
+                    headerValue="Student Name"/>
+
+                <apex:column
+                    value="{!s.Roll_No__c}"
+                    headerValue="Roll No"/>
+
+                <apex:column
+                    value="{!s.Class__c}"
+                    headerValue="Class"/>
+
+                <apex:column
+                    value="{!s.Mobile_No__c}"
+                    headerValue="Mobile No"/>
+
+                <!-- Action -->
+                <apex:column headerValue="Action">
+
+                    <!-- Edit -->
+                    <apex:commandLink
+                        value="Edit"
+                        action="{!editStudent}">
+
+                        <apex:param
+                            name="sid"
+                            value="{!s.Id}"/>
+
+                    </apex:commandLink>
+
+                    &nbsp; | &nbsp;
+
+                    <!-- Delete -->
+                    <apex:commandLink
+                        value="Delete"
+                        action="{!deleteStudent}">
+
+                        <apex:param
+                            name="sid"
+                            value="{!s.Id}"/>
+
+                    </apex:commandLink>
+
+                </apex:column>
+
+            </apex:pageBlockTable>
+
+        </apex:pageBlock>
+
+    </apex:form>
+
+</apex:page>
+ */
+
+============================================================================================================================================================================================
+
+2.CC- Employee Management System
+Develop a menu-driven Employee Management System that manages employee records (Emp ID,
+Emp Name, email, birth date, Department) in Salesforce using console based.
+
+public class Employeepract_controller {
+
+    // ADD EMPLOYEE
+    public static void addEmployee(
+        Integer eid,
+        String ename,
+        String email,
+        Date bdate,
+        String dept
+    ) {
+
+        Employeepract__c emp = new Employeepract__c();
+
+        emp.eid__c = eid;
+        emp.ename__c = ename;
+        emp.email__c = email;
+        emp.bdate__c = bdate;
+        emp.dept__c = dept;
+
+        insert emp;
+
+        System.debug('Employee Added Successfully');
+    }
+
+    // VIEW EMPLOYEES
+    public static void viewEmployees() {
+
+        List<Employeepract__c> empList = [
+            SELECT
+                eid__c,
+                ename__c,
+                email__c,
+                bdate__c,
+                dept__c
+            FROM Employeepract__c
+        ];
+
+        for(Employeepract__c e : empList) {
+
+            System.debug(
+                'Employee ID: ' + e.eid__c +
+                ' | Name: ' + e.ename__c +
+                ' | Email: ' + e.email__c +
+                ' | Birth Date: ' + e.bdate__c +
+                ' | Department: ' + e.dept__c
+            );
+        }
+    }
+
+    // UPDATE DEPARTMENT
+    public static void updateDepartment(
+        Integer eid,
+        String newDept
+    ) {
+
+        Employeepract__c emp = [
+            SELECT Id, dept__c
+            FROM Employeepract__c
+            WHERE eid__c = :eid
+            LIMIT 1
+        ];
+
+        emp.dept__c = newDept;
+
+        update emp;
+
+        System.debug('Department Updated Successfully');
+    }
+
+    // DELETE EMPLOYEE
+    public static void deleteEmployee(Integer eid) {
+
+        Employeepract__c emp = [
+            SELECT Id
+            FROM Employeepract__c
+            WHERE eid__c = :eid
+            LIMIT 1
+        ];
+
+        delete emp;
+
+        System.debug('Employee Deleted Successfully');
+    }
+}
+
+bdate__c > TODAY()  	Birth date cannot be future date.
+NOT(REGEX(dept__c,"^[a-zA-Z ]*$"))      	Department must contain alphabets only.
+eid__c <=0                   Employee ID must be greater than 0.
+NOT(REGEX(ename__c,"^[a-zA-Z ]*$"))            Employee name must contain alphabets only.
+
+============================================================================================================================================================================================
+
+3.CC- Bank Account System Develop a menu-driven Bank Account System that manages Customer records (Emp ID, Emp Name, email, birth date, Department) in Salesforce using console based.
+/*public class BankAccountSystem {
+
+    // ADD CUSTOMER
+    public static void addCustomer(
+        Integer accNo,
+        String customerName,
+        String email,
+        Date birthDate,
+        String accountType,
+        Decimal balance
+    ) {
+
+        Bank_Account__c cust = new Bank_Account__c();
+
+        cust.account_no__c = accNo;
+        cust.customer_name__c = customerName;
+        cust.email__c = email;
+        cust.birth_date__c = birthDate;
+        cust.account_type__c = accountType;
+        cust.balance__c = balance;
+
+        insert cust;
+
+        System.debug('Customer Added Successfully');
+    }
+
+
+    // VIEW CUSTOMERS
+    public static void viewCustomers() {
+
+        List<Bank_Account__c> custList = [
+
+            SELECT
+                account_no__c,
+                customer_name__c,
+                email__c,
+                birth_date__c,
+                account_type__c,
+                balance__c
+
+            FROM Bank_Account__c
+        ];
+
+        for(Bank_Account__c c : custList) {
+
+            System.debug(
+
+                'Account No: ' + c.account_no__c +
+                ' | Customer Name: ' + c.customer_name__c +
+                ' | Email: ' + c.email__c +
+                ' | Birth Date: ' + c.birth_date__c +
+                ' | Account Type: ' + c.account_type__c +
+                ' | Balance: ' + c.balance__c
+            );
+        }
+    }
+
+
+    // UPDATE BALANCE
+    public static void updateBalance(
+        Integer accNo,
+        Decimal newBalance
+    ) {
+
+        Bank_Account__c cust = [
+
+            SELECT
+                Id,
+                balance__c
+
+            FROM Bank_Account__c
+
+            WHERE account_no__c = :accNo
+
+            LIMIT 1
+        ];
+
+        cust.balance__c = newBalance;
+
+        update cust;
+
+        System.debug('Balance Updated Successfully');
+    }
+
+
+    // DELETE CUSTOMER
+    public static void deleteCustomer(
+        Integer accNo
+    ) {
+
+        Bank_Account__c cust = [
+
+            SELECT Id
+
+            FROM Bank_Account__c
+
+            WHERE account_no__c = :accNo
+
+            LIMIT 1
+        ];
+
+        delete cust;
+
+        System.debug('Customer Deleted Successfully');
+    }
+}
+BankAccountSystem.addCustomer(
+    1001,
+    'Rahul Sharma',
+    'rahul@gmail.com',
+    Date.newInstance(2002,5,10),
+    'Savings',
+    25000
+);
+
+BankAccountSystem.viewCustomers();
+
+BankAccountSystem.updateBalance(
+    1001,
+    50000
+);
+
+BankAccountSystem.deleteCustomer(
+    1001
+);*/
+public class controllerbank{
+    public void main()
+    {
+        
+    }
+}
+
+
+============================================================================================================================================================================================
+4.CC- Product Inventory Management System Develop an application in Salesforce using the Apex programming language and visual force page to manage Product Inventory records (Product Name, Serial No, Manufacture Date, Expiry Date) stored in a custom object.
+public class practproduct {
+
+    // Object Variable
+    public productpract__c product {get; set;}
+
+    // Product List
+    public List<productpract__c> productList {get; set;}
+
+    // Message
+    public String message {get; set;}
+
+    // Edit Mode
+    public Boolean isEdit {get; set;}
+
+    // Constructor
+    public practproduct() {
+
+        product = new productpract__c();
+
+        isEdit = false;
+
+        loadProducts();
+    }
+
+    // Load Products
+    public void loadProducts() {
+
+        productList = [
+
+            SELECT Id,
+                   pname__c,
+                   serialno__c,
+                   manufacture_date__c,
+                   expiry_date__c
+
+            FROM productpract__c
+
+            ORDER BY CreatedDate DESC
+        ];
+    }
+
+    // Save Product
+    public PageReference saveProduct() {
+
+        try {
+
+            // Alphabet Validation
+            if(product.pname__c == null ||
+
+               !Pattern.matches(
+               '^[A-Za-z ]+$',
+               product.pname__c)) {
+
+                message =
+                'Product Name should contain only alphabets!';
+                return null;
+            }
+
+            // Length Validation
+            if(product.pname__c.length() > 20) {
+
+                message =
+                'Product Name should not exceed 20 characters!';
+                return null;
+            }
+
+            // Serial Validation
+            if(String.isBlank(product.serialno__c)) {
+
+                message =
+                'Serial Number is required!';
+                return null;
+            }
+
+            // Date Validation
+            if(product.expiry_date__c <=
+               product.manufacture_date__c) {
+
+                message =
+                'Expiry Date must be greater than Manufacture Date!';
+                return null;
+            }
+
+            // Insert Product
+            insert product;
+
+            message =
+            'Product Added Successfully!';
+
+            // Clear Form
+            product = new productpract__c();
+
+            loadProducts();
+
+        } catch(Exception e) {
+
+            message =
+            'Error: ' + e.getMessage();
+        }
+
+        return null;
+    }
+
+    // Edit Product
+    public PageReference editProduct() {
+
+        String productId =
+
+        ApexPages.currentPage()
+        .getParameters()
+        .get('pid');
+
+        product =
+
+        [SELECT Id,
+                pname__c,
+                serialno__c,
+                manufacture_date__c,
+                expiry_date__c
+
+         FROM productpract__c
+
+         WHERE Id = :productId
+         LIMIT 1];
+
+        isEdit = true;
+
+        return null;
+    }
+
+    // Update Product
+    public PageReference updateProduct() {
+
+        try {
+
+            // Alphabet Validation
+            if(product.pname__c == null ||
+
+               !Pattern.matches(
+               '^[A-Za-z ]+$',
+               product.pname__c)) {
+
+                message =
+                'Product Name should contain only alphabets!';
+                return null;
+            }
+
+            // Length Validation
+            if(product.pname__c.length() > 20) {
+
+                message =
+                'Product Name should not exceed 20 characters!';
+                return null;
+            }
+
+            // Serial Validation
+            if(String.isBlank(product.serialno__c)) {
+
+                message =
+                'Serial Number is required!';
+                return null;
+            }
+
+            // Date Validation
+            if(product.expiry_date__c <=
+               product.manufacture_date__c) {
+
+                message =
+                'Expiry Date must be greater than Manufacture Date!';
+                return null;
+            }
+
+            // Update Product
+            update product;
+
+            message =
+            'Product Updated Successfully!';
+
+            // Reset Form
+            product = new productpract__c();
+
+            isEdit = false;
+
+            loadProducts();
+
+        } catch(Exception e) {
+
+            message =
+            'Error: ' + e.getMessage();
+        }
+
+        return null;
+    }
+
+    // Delete Product
+    public PageReference deleteProduct() {
+
+        String productId =
+
+        ApexPages.currentPage()
+        .getParameters()
+        .get('pid');
+
+        try {
+
+            productpract__c p =
+
+            [SELECT Id
+             FROM productpract__c
+             WHERE Id = :productId
+             LIMIT 1];
+
+            delete p;
+
+            message =
+            'Product Deleted Successfully!';
+
+            loadProducts();
+
+        } catch(Exception e) {
+
+            message =
+            'Error: ' + e.getMessage();
+        }
+
+        return null;
+    }
+}
+<apex:page controller="practproduct">
+
+    <apex:form >
+
+        <apex:pageBlock title="Product Inventory Management System">
+
+            <!-- Input Section -->
+            <apex:pageBlockSection columns="2">
+
+                <apex:inputText value="{!product.pname__c}"
+                    label="Product Name"/>
+
+                <apex:inputText value="{!product.serialno__c}"
+                    label="Serial No"/>
+
+                <apex:inputField value="{!product.manufacture_date__c}"/>
+
+                <apex:inputField value="{!product.expiry_date__c}"/>
+
+            </apex:pageBlockSection>
+
+            <!-- Buttons -->
+            <apex:pageBlockButtons location="bottom">
+
+                <!-- Add Button -->
+                <apex:commandButton value="Add Product"
+                    action="{!saveProduct}"
+                    rendered="{!!isEdit}"/>
+
+                <!-- Update Button -->
+                <apex:commandButton value="Update Product"
+                    action="{!updateProduct}"
+                    rendered="{!isEdit}"/>
+
+            </apex:pageBlockButtons>
+
+            <!-- Message -->
+            <apex:outputText value="{!message}"
+
+                style="color:red;
+                       font-weight:bold;
+                       font-size:14px;"/>
+
+            <br/><br/>
+
+            <!-- Product Table -->
+            <apex:pageBlockTable value="{!productList}"
+                var="p">
+
+                <apex:column value="{!p.pname__c}"
+                    headerValue="Product Name"/>
+
+                <apex:column value="{!p.serialno__c}"
+                    headerValue="Serial No"/>
+
+                <apex:column value="{!p.manufacture_date__c}"
+                    headerValue="Manufacture Date"/>
+
+                <apex:column value="{!p.expiry_date__c}"
+                    headerValue="Expiry Date"/>
+
+                <!-- Action Column -->
+                <apex:column headerValue="Action">
+
+                    <!-- Edit -->
+                    <apex:commandLink value="Edit"
+                        action="{!editProduct}">
+
+                        <apex:param name="pid"
+                            value="{!p.Id}"/>
+
+                    </apex:commandLink>
+
+                    &nbsp; | &nbsp;
+
+                    <!-- Delete -->
+                    <apex:commandLink value="Delete"
+                        action="{!deleteProduct}">
+
+                        <apex:param name="pid"
+                            value="{!p.Id}"/>
+
+                    </apex:commandLink>
+
+                </apex:column>
+
+            </apex:pageBlockTable>
+
+        </apex:pageBlock>
+
+    </apex:form>
+
+</apex:page>
+
+
+
+============================================================================================================================================================================================
+5.CC- Develop an Employee Management Lightning Web Component that allows users to add
+employee records with validation. The system should validate the following before saving:
+● Employee Name cannot be empty and must contain at least 3 characters.
+● Employee ID must be greater than 0 and should be unique.
+● Salary must be greater than 10,000 and less than 500,000.
+● Email addresses must follow a valid email format.
+● The department must be selected from the available list.
+● Joining Date cannot be a future date.
+VALIDATION 1 — Name Minimum 3 Characters
+
+Rule Name:
+
+Name_Length_Check
+
+Formula:
+
+LEN(Employee_Name__c) < 3
+
+Error Message:
+
+Employee Name must contain at least 3 characters
+
+Save.
+
+VALIDATION 2 — Salary Check
+
+Rule Name:
+
+Salary_Check
+
+Formula:
+
+OR(
+Salary__c < 10000,
+Salary__c > 500000
+)
+
+Error Message:
+
+Salary must be between 10,000 and 500,000
+
+Save.
+
+VALIDATION 3 — Joining Date Future Check
+
+Rule Name:
+
+Joining_Date_Check
+
+Formula:
+
+Joining_Date__c > TODAY()
+
+Error Message:
+
+Joining Date cannot be future date
+
+Save.
+
+STEP 5 — CREATE APEX CLASS
+
+Open:
+
+Gear Icon → Developer Console
+
+Go to:
+
+File → New → Apex Class
+
+Name:
+
+EmployeeController
+
+Paste this code.
+
+EmployeeController.cls
+public class EmployeeController {
+
+    public Employee__c emp {get; set;}
+
+    public EmployeeController() {
+
+        emp = new Employee__c();
+
+    }
+
+    public PageReference saveEmployee() {
+
+        try {
+
+            insert emp;
+
+            ApexPages.addMessage(
+                new ApexPages.Message(
+                    ApexPages.Severity.CONFIRM,
+                    'Employee Record Saved Successfully'
+                )
+            );
+
+        }
+
+        catch(Exception e) {
+
+            ApexPages.addMessage(
+                new ApexPages.Message(
+                    ApexPages.Severity.ERROR,
+                    e.getMessage()
+                )
+            );
+        }
+
+        return null;
+    }
+}
+
+Save.
+
+STEP 6 — CREATE VISUALFORCE PAGE
+
+In Developer Console:
+
+File → New → Visualforce Page
+
+Name:
+
+EmployeePage
+
+Paste this code.
+
+EmployeePage.page
+<apex:page controller="EmployeeController">
+
+    <apex:form >
+
+        <apex:pageBlock title="Employee Management System">
+
+            <apex:pageMessages />
+
+            <apex:pageBlockSection columns="1">
+
+                <apex:inputField value="{!emp.Employee_Name__c}" />
+
+                <apex:inputField value="{!emp.Employee_ID__c}" />
+
+                <apex:inputField value="{!emp.Salary__c}" />
+
+                <apex:inputField value="{!emp.Email__c}" />
+
+                <apex:inputField value="{!emp.Department__c}" />
+
+                <apex:inputField value="{!emp.Joining_Date__c}" />
+
+            </apex:pageBlockSection>
+
+            <apex:pageBlockButtons >
+
+                <apex:commandButton
+                    value="Save Employee"
+                    action="{!saveEmployee}" />
+
+            </apex:pageBlockButtons>
+
+        </apex:pageBlock>
+
+    </apex:form>
+
+</apex:page>
+
+Save.
+============================================================================================================================================================================================
+6.
+CC- Develop an console based Apex program that sends an email notification to a specified email
+address using Salesforce email services.The program should define the recipient email, subject, and
+message body, and send the email using the built-in messaging class. (with /without Attachment)
+
+public class receive {
+
+    public static void sendEmailWithAttachment(
+        String recipientEmail,
+        String subject,
+        String body,
+        String fileName,
+        String attachmentContent
+    ) {
+		
+        // EMAIL VALIDATION USING REGEX
+        String emailPattern =
+            '^[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\\.[A-Za-z]{2,}$';
+
+        Boolean isValid =
+            Pattern.matches(emailPattern, recipientEmail);
+
+        // INVALID EMAIL CHECK
+        if(!isValid) {
+
+            System.debug('Invalid Email Address');
+
+            return;
+        }
+        
+        // Create Email
+        Messaging.SingleEmailMessage mail =
+            new Messaging.SingleEmailMessage();
+
+        // Recipient
+        mail.setToAddresses(
+            new String[] { recipientEmail }
+        );
+
+        // Subject
+        mail.setSubject(subject);
+
+        // Body
+        mail.setPlainTextBody(body);
+
+
+        // Create Attachment
+        Messaging.EmailFileAttachment attachment =
+            new Messaging.EmailFileAttachment();
+
+        attachment.setFileName(fileName);
+
+        attachment.setBody(
+            Blob.valueOf(attachmentContent)
+        );
+
+        attachment.setContentType('text/plain');
+
+
+        // Attach File
+        mail.setFileAttachments(
+            new Messaging.EmailFileAttachment[] {
+                attachment
+            }
+        );
+
+
+        // Send Email
+        Messaging.sendEmail(
+            new Messaging.SingleEmailMessage[] {
+                mail
+            }
+        );
+
+        System.debug('Email Sent Successfully');
+    }
+}
+============================================================================================================================================================================================
+7. email with frontend
+public class frontendreceive {
+
+    public String toAddress {get; set;}
+    public String subject {get; set;}
+    public String body {get; set;}
+
+    public Blob fileBody {get; set;}
+    public String fileName {get; set;}
+
+    public String message {get; set;}
+
+    // Method to send email
+    public PageReference sendEmail() {
+
+        // Email Validation
+        if(toAddress == null || !Pattern.matches(
+            '^[A-Za-z0-9+_.-]+@[A-Za-z0-9.-]+$', 
+            toAddress)) {
+
+            message = 'Invalid Email Address!';
+            return null;
+        }
+
+        try {
+
+            Messaging.SingleEmailMessage mail = 
+                new Messaging.SingleEmailMessage();
+
+            mail.setToAddresses(new String[] {toAddress});
+            mail.setSubject(subject);
+            mail.setPlainTextBody(body);
+
+            // Attachment Handling
+            if(fileBody != null && fileName != null) {
+
+                Messaging.EmailFileAttachment attachment =
+                    new Messaging.EmailFileAttachment();
+
+                attachment.setFileName(fileName);
+                attachment.setBody(fileBody);
+
+                mail.setFileAttachments(
+                    new Messaging.EmailFileAttachment[] {attachment});
+            }
+
+            Messaging.sendEmail(
+                new Messaging.SingleEmailMessage[] {mail});
+
+            message = 'Email Sent Successfully!';
+
+        } catch(Exception e) {
+
+            message = 'Error: ' + e.getMessage();
+        }
+
+        return null;
+    }
+
+    // File upload handling
+    public void uploadFile() {
+
+    }
+}
+<apex:page controller="frontendreceive">
+
+    <apex:form enctype="multipart/form-data">
+
+        <apex:pageBlock title="Send Email Notification">
+
+            <apex:pageBlockSection columns="1">
+
+                <apex:inputText value="{!toAddress}"
+                    label="Recipient Email"/>
+
+                <apex:inputText value="{!subject}"
+                    label="Subject"/>
+
+                <apex:inputTextarea value="{!body}"
+                    label="Message Body"/>
+
+                <apex:inputFile value="{!fileBody}"
+                    filename="{!fileName}"/>
+
+            </apex:pageBlockSection>
+
+            <!-- ONLY ONE BUTTON -->
+            <apex:pageBlockButtons location="bottom">
+
+                <apex:commandButton value="Send Email"
+                    action="{!sendEmail}"/>
+
+            </apex:pageBlockButtons>
+
+            <apex:outputText value="{!message}"
+                style="color:blue;
+                       font-weight:bold;"/>
+
+        </apex:pageBlock>
+
+    </apex:form>
+
+</apex:page>
+============================================================================================================================================================================================
+8.CC- Develop a College Management Lightning Application to store and manage student and faculty
+records. The system should ensure data accuracy using validation rules while creating or updating
+records. The system should validate the following before saving:
+Validation for students- Validation for FacultyMarks should be between 0 and 100. Faculty Name cannot be empty and must contain at
+least 3 characters.
+Roll number must be greater than 0 Faculty ID must be greater than 0 and should be
+unique.
+Ensure the email contains @ symbol. Salary must be greater than 10,000 and less than
+500,000.
+The student's name cannot be blank. The department must be selected from the available
+list.
+Joining Date cannot be a future date.
+
+public class lwcstudent {
+
+    public practstud__c stu {get; set;}
+    public List<practstud__c> stuList {get; set;}
+
+    public lwcstudent() {
+
+        stu = new practstud__c();
+
+        loadStudents();
+    }
+
+    // LOAD RECORDS
+    public void loadStudents() {
+
+        stuList = [
+            SELECT Id,
+                   name__c,
+                   roll__c,
+                   email__c,
+                   marks__c
+            FROM practstud__c
+        ];
+    }
+
+    // SAVE + UPDATE
+    public void saveStudent() {
+
+        upsert stu;
+
+        ApexPages.addMessage(
+            new ApexPages.Message(
+                ApexPages.Severity.CONFIRM,
+                'Student Saved Successfully'
+            )
+        );
+
+        stu = new practstud__c();
+
+        loadStudents();
+    }
+
+    // EDIT
+    public void editStudent() {
+
+        Id sid = ApexPages.currentPage()
+                    .getParameters()
+                    .get('sid');
+
+        stu = [
+            SELECT Id,
+                   name__c,
+                   roll__c,
+                   email__c,
+                   marks__c
+            FROM practstud__c
+            WHERE Id = :sid
+        ];
+    }
+
+    // DELETE
+    public void deleteStudent() {
+
+        Id sid = ApexPages.currentPage()
+                    .getParameters()
+                    .get('sid');
+
+        practstud__c s = [
+            SELECT Id
+            FROM practstud__c
+            WHERE Id = :sid
+        ];
+
+        delete s;
+
+        loadStudents();
+    }
+}
+<apex:page controller="lwcstudent">
+
+    <apex:form >
+
+        <apex:pageBlock title="Student Management System">
+
+            <apex:pageMessages />
+
+            <apex:pageBlockSection columns="1">
+
+                <apex:inputField value="{!stu.name__c}" />
+
+                <apex:inputField value="{!stu.roll__c}" />
+
+                <apex:inputField value="{!stu.email__c}" />
+
+                <apex:inputField value="{!stu.marks__c}" />
+
+            </apex:pageBlockSection>
+
+            <apex:commandButton value="Save"
+                action="{!saveStudent}"
+                rerender="tableBlock"/>
+
+        </apex:pageBlock>
+
+        <!-- TABLE -->
+
+        <apex:pageBlock title="Student Records" id="tableBlock">
+
+            <apex:pageBlockTable value="{!stuList}" var="s">
+
+                <apex:column value="{!s.name__c}" />
+
+                <apex:column value="{!s.roll__c}" />
+
+                <apex:column value="{!s.email__c}" />
+
+                <apex:column value="{!s.marks__c}" />
+
+                <!-- EDIT -->
+
+                <apex:column >
+
+                    <apex:commandLink value="Edit"
+                        action="{!editStudent}">
+
+                        <apex:param name="sid"
+                            value="{!s.Id}" />
+
+                    </apex:commandLink>
+
+                </apex:column>
+
+                <!-- DELETE -->
+
+                <apex:column >
+
+                    <apex:commandLink value="Delete"
+                        action="{!deleteStudent}"
+                        rerender="tableBlock">
+
+                        <apex:param name="sid"
+                            value="{!s.Id}" />
+
+                    </apex:commandLink>
+
+                </apex:column>
+
+            </apex:pageBlockTable>
+
+        </apex:pageBlock>
+
+    </apex:form>
+
+</apex:page>
+
+
+
+
+STUDENT VALIDATION RULES
+
+Go to:
+
+Setup → Object Manager → Student → Validation Rules → New
+1. Marks Validation Rule
+Rule Name
+Marks_Check
+Formula
+OR(
+Marks__c < 0,
+Marks__c > 100
+)
+Error Message
+Marks should be between 0 and 100
+2. Roll Number Validation Rule
+Rule Name
+Roll_Number_Check
+Formula
+Roll_Number__c <= 0
+Error Message
+Roll Number must be greater than 0
+3. Student Name Validation Rule
+Rule Name
+Student_Name_Check
+Formula
+ISBLANK(Student_Name__c)
+Error Message
+Student Name cannot be blank
+4. Email Validation
+
+No validation rule needed if field type is:
+
+Email
+
+Salesforce automatically checks:
+
+@ symbol
+valid email format
+
+Example:
+
+abc@gmail.com ✔
+abcgmail.com ✘
+FACULTY VALIDATION RULES
+
+Go to:
+
+Setup → Object Manager → Faculty → Validation Rules → New
+1. Faculty Name Validation Rule
+Rule Name
+Faculty_Name_Check
+Formula
+LEN(Faculty_Name__c) < 3
+Error Message
+Faculty Name must contain at least 3 characters
+2. Faculty ID Validation Rule
+Rule Name
+Faculty_ID_Check
+Formula
+Faculty_ID__c <= 0
+Error Message
+Faculty ID must be greater than 0
+3. Faculty ID Unique
+
+This is NOT a validation rule.
+
+Do this:
+
+Faculty Object → Fields → Faculty_ID__c → Edit
+
+Tick:
+
+Unique
+
+Save.
+
+Now duplicate IDs are not allowed.
+
+4. Salary Validation Rule
+Rule Name
+Salary_Check
+Formula
+OR(
+Salary__c < 10000,
+Salary__c > 500000
+)
+Error Message
+Salary must be between 10,000 and 500,000
+5. Department Validation
+
+No validation rule needed.
+
+Create Department as:
+
+Picklist
+
+Values:
+
+HR
+IT
+Finance
+Science
+Commerce
+
+Picklist automatically forces selection from list.
+
+6. Joining Date Validation Rule
+Rule Name
+Joining_Date_Check
+Formula
+Joining_Date__c > TODAY()
+Error Message
+Joining Date cannot be future date
+
+public class lwcfaculty {
+
+    public practfaculty__c fac {get; set;}
+    public List<practfaculty__c> facList {get; set;}
+
+    public lwcfaculty() {
+
+        fac = new practfaculty__c();
+
+        loadFaculty();
+    }
+
+    // LOAD
+    public void loadFaculty() {
+
+        facList = [
+            SELECT Id,
+                   name__c,
+                   id__c,
+                   dept__c,
+                   jdate__c
+            FROM practfaculty__c
+        ];
+    }
+
+    // SAVE + UPDATE
+    public void saveFaculty() {
+
+        upsert fac;
+
+        ApexPages.addMessage(
+            new ApexPages.Message(
+                ApexPages.Severity.CONFIRM,
+                'Faculty Saved Successfully'
+            )
+        );
+
+        fac = new practfaculty__c();
+
+        loadFaculty();
+    }
+
+    // EDIT
+    public void editFaculty() {
+
+        Id fid = ApexPages.currentPage()
+                    .getParameters()
+                    .get('fid');
+
+        fac = [
+            SELECT Id,
+                   name__c,
+                   id__c,
+                   dept__c,
+                   jdate__c
+            FROM practfaculty__c
+            WHERE Id = :fid
+        ];
+    }
+
+    // DELETE
+    public void deleteFaculty() {
+
+        Id fid = ApexPages.currentPage()
+                    .getParameters()
+                    .get('fid');
+
+        practfaculty__c f = [
+            SELECT Id
+            FROM practfaculty__c
+            WHERE Id = :fid
+        ];
+
+        delete f;
+
+        loadFaculty();
+    }
+}
+<apex:page controller="lwcfaculty">
+
+    <apex:form >
+
+        <apex:pageBlock title="Faculty Management System">
+
+            <apex:pageMessages />
+
+            <apex:pageBlockSection columns="1">
+
+                <apex:inputField value="{!fac.name__c}" />
+
+                <apex:inputField value="{!fac.id__c}" />
+
+                <apex:inputField value="{!fac.dept__c}" />
+
+                <apex:inputField value="{!fac.jdate__c}" />
+
+            </apex:pageBlockSection>
+
+            <apex:commandButton value="Save"
+                action="{!saveFaculty}"
+                rerender="tableBlock"/>
+
+        </apex:pageBlock>
+
+        <!-- TABLE -->
+
+        <apex:pageBlock title="Faculty Records" id="tableBlock">
+
+            <apex:pageBlockTable value="{!facList}" var="f">
+
+                <apex:column value="{!f.name__c}" />
+
+                <apex:column value="{!f.id__c}" />
+
+                <apex:column value="{!f.dept__c}" />
+
+                <apex:column value="{!f.jdate__c}" />
+
+                <!-- EDIT -->
+
+                <apex:column >
+
+                    <apex:commandLink value="Edit"
+                        action="{!editFaculty}">
+
+                        <apex:param name="fid"
+                            value="{!f.Id}" />
+
+                    </apex:commandLink>
+
+                </apex:column>
+
+                <!-- DELETE -->
+
+                <apex:column >
+
+                    <apex:commandLink value="Delete"
+                        action="{!deleteFaculty}"
+                        rerender="tableBlock">
+
+                        <apex:param name="fid"
+                            value="{!f.Id}" />
+
+                    </apex:commandLink>
+
+                </apex:column>
+
+            </apex:pageBlockTable>
+
+        </apex:pageBlock>
+
+    </apex:form>
+
+</apex:page>
+

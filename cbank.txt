@@ -1,0 +1,160 @@
+/*public class BankAccountSystem {
+
+    // ADD CUSTOMER
+    public static void addCustomer(
+        Integer accNo,
+        String customerName,
+        String email,
+        Date birthDate,
+        String accountType,
+        Decimal balance
+    ) {
+
+        Bank_Account__c cust = new Bank_Account__c();
+
+        cust.account_no__c = accNo;
+        cust.customer_name__c = customerName;
+        cust.email__c = email;
+        cust.birth_date__c = birthDate;
+        cust.account_type__c = accountType;
+        cust.balance__c = balance;
+
+        insert cust;
+
+        System.debug('Customer Added Successfully');
+    }
+
+
+    // VIEW CUSTOMERS
+    public static void viewCustomers() {
+
+        List<Bank_Account__c> custList = [
+
+            SELECT
+                account_no__c,
+                customer_name__c,
+                email__c,
+                birth_date__c,
+                account_type__c,
+                balance__c
+
+            FROM Bank_Account__c
+        ];
+
+        for(Bank_Account__c c : custList) {
+
+            System.debug(
+
+                'Account No: ' + c.account_no__c +
+                ' | Customer Name: ' + c.customer_name__c +
+                ' | Email: ' + c.email__c +
+                ' | Birth Date: ' + c.birth_date__c +
+                ' | Account Type: ' + c.account_type__c +
+                ' | Balance: ' + c.balance__c
+            );
+        }
+    }
+
+
+    // UPDATE BALANCE
+    public static void updateBalance(
+        Integer accNo,
+        Decimal newBalance
+    ) {
+
+        Bank_Account__c cust = [
+
+            SELECT
+                Id,
+                balance__c
+
+            FROM Bank_Account__c
+
+            WHERE account_no__c = :accNo
+
+            LIMIT 1
+        ];
+
+        cust.balance__c = newBalance;
+
+        update cust;
+
+        System.debug('Balance Updated Successfully');
+    }
+
+
+    // DELETE CUSTOMER
+    public static void deleteCustomer(
+        Integer accNo
+    ) {
+
+        Bank_Account__c cust = [
+
+            SELECT Id
+
+            FROM Bank_Account__c
+
+            WHERE account_no__c = :accNo
+
+            LIMIT 1
+        ];
+
+        delete cust;
+
+        System.debug('Customer Deleted Successfully');
+    }
+}
+BankAccountSystem.addCustomer(
+    1001,
+    'Rahul Sharma',
+    'rahul@gmail.com',
+    Date.newInstance(2002,5,10),
+    'Savings',
+    25000
+);
+
+BankAccountSystem.viewCustomers();
+
+BankAccountSystem.updateBalance(
+    1001,
+    50000
+);
+
+BankAccountSystem.deleteCustomer(
+    1001
+);*/
+public class controllerbank{
+    public void main()
+    {
+        
+    }
+}
+BankAccountSystem.addCustomer(
+    1001,
+    'Rahul Sharma',
+    'rahul@gmail.com',
+    Date.newInstance(2002,5,10),
+    'Savings',
+    25000
+);
+
+BankAccountSystem.viewCustomers();
+
+BankAccountSystem.updateBalance(
+    1001,
+    50000
+);
+
+BankAccountSystem.deleteCustomer(
+    1001
+);*/
+public class controllerbank{
+    public void main()
+    {
+        
+    }
+}
+bdate__c > TODAY()  	Birth date cannot be future date.
+NOT(REGEX(dept__c,"^[a-zA-Z ]*$"))      	Department must contain alphabets only.
+eid__c <=0                   Employee ID must be greater than 0.
+NOT(REGEX(ename__c,"^[a-zA-Z ]*$"))            Employee name must contain alphabets only.

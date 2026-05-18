@@ -1,0 +1,88 @@
+public class Employeepract_controller {
+
+    // ADD EMPLOYEE
+    public static void addEmployee(
+        Integer eid,
+        String ename,
+        String email,
+        Date bdate,
+        String dept
+    ) {
+
+        Employeepract__c emp = new Employeepract__c();
+
+        emp.eid__c = eid;
+        emp.ename__c = ename;
+        emp.email__c = email;
+        emp.bdate__c = bdate;
+        emp.dept__c = dept;
+
+        insert emp;
+
+        System.debug('Employee Added Successfully');
+    }
+
+    // VIEW EMPLOYEES
+    public static void viewEmployees() {
+
+        List<Employeepract__c> empList = [
+            SELECT
+                eid__c,
+                ename__c,
+                email__c,
+                bdate__c,
+                dept__c
+            FROM Employeepract__c
+        ];
+
+        for(Employeepract__c e : empList) {
+
+            System.debug(
+                'Employee ID: ' + e.eid__c +
+                ' | Name: ' + e.ename__c +
+                ' | Email: ' + e.email__c +
+                ' | Birth Date: ' + e.bdate__c +
+                ' | Department: ' + e.dept__c
+            );
+        }
+    }
+
+    // UPDATE DEPARTMENT
+    public static void updateDepartment(
+        Integer eid,
+        String newDept
+    ) {
+
+        Employeepract__c emp = [
+            SELECT Id, dept__c
+            FROM Employeepract__c
+            WHERE eid__c = :eid
+            LIMIT 1
+        ];
+
+        emp.dept__c = newDept;
+
+        update emp;
+
+        System.debug('Department Updated Successfully');
+    }
+
+    // DELETE EMPLOYEE
+    public static void deleteEmployee(Integer eid) {
+
+        Employeepract__c emp = [
+            SELECT Id
+            FROM Employeepract__c
+            WHERE eid__c = :eid
+            LIMIT 1
+        ];
+
+        delete emp;
+
+        System.debug('Employee Deleted Successfully');
+    }
+}
+bdate__c > TODAY()  	Birth date cannot be future date.
+NOT(REGEX(dept__c,"^[a-zA-Z ]*$"))      	Department must contain alphabets only.
+eid__c <=0                   Employee ID must be greater than 0.
+NOT(REGEX(ename__c,"^[a-zA-Z ]*$"))            Employee name must contain alphabets only.

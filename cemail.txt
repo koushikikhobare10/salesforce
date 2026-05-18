@@ -1,0 +1,72 @@
+public class receive {
+
+    public static void sendEmailWithAttachment(
+        String recipientEmail,
+        String subject,
+        String body,
+        String fileName,
+        String attachmentContent
+    ) {
+		
+        // EMAIL VALIDATION USING REGEX
+        String emailPattern =
+            '^[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\\.[A-Za-z]{2,}$';
+
+        Boolean isValid =
+            Pattern.matches(emailPattern, recipientEmail);
+
+        // INVALID EMAIL CHECK
+        if(!isValid) {
+
+            System.debug('Invalid Email Address');
+
+            return;
+        }
+        
+        // Create Email
+        Messaging.SingleEmailMessage mail =
+            new Messaging.SingleEmailMessage();
+
+        // Recipient
+        mail.setToAddresses(
+            new String[] { recipientEmail }
+        );
+
+        // Subject
+        mail.setSubject(subject);
+
+        // Body
+        mail.setPlainTextBody(body);
+
+
+        // Create Attachment
+        Messaging.EmailFileAttachment attachment =
+            new Messaging.EmailFileAttachment();
+
+        attachment.setFileName(fileName);
+
+        attachment.setBody(
+            Blob.valueOf(attachmentContent)
+        );
+
+        attachment.setContentType('text/plain');
+
+
+        // Attach File
+        mail.setFileAttachments(
+            new Messaging.EmailFileAttachment[] {
+                attachment
+            }
+        );
+
+
+        // Send Email
+        Messaging.sendEmail(
+            new Messaging.SingleEmailMessage[] {
+                mail
+            }
+        );
+
+        System.debug('Email Sent Successfully');
+    }
+}

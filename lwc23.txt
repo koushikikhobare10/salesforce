@@ -1,0 +1,428 @@
+public class lwcstudent {
+
+    public practstud__c stu {get; set;}
+    public List<practstud__c> stuList {get; set;}
+
+    public lwcstudent() {
+
+        stu = new practstud__c();
+
+        loadStudents();
+    }
+
+    // LOAD RECORDS
+    public void loadStudents() {
+
+        stuList = [
+            SELECT Id,
+                   name__c,
+                   roll__c,
+                   email__c,
+                   marks__c
+            FROM practstud__c
+        ];
+    }
+
+    // SAVE + UPDATE
+    public void saveStudent() {
+
+        upsert stu;
+
+        ApexPages.addMessage(
+            new ApexPages.Message(
+                ApexPages.Severity.CONFIRM,
+                'Student Saved Successfully'
+            )
+        );
+
+        stu = new practstud__c();
+
+        loadStudents();
+    }
+
+    // EDIT
+    public void editStudent() {
+
+        Id sid = ApexPages.currentPage()
+                    .getParameters()
+                    .get('sid');
+
+        stu = [
+            SELECT Id,
+                   name__c,
+                   roll__c,
+                   email__c,
+                   marks__c
+            FROM practstud__c
+            WHERE Id = :sid
+        ];
+    }
+
+    // DELETE
+    public void deleteStudent() {
+
+        Id sid = ApexPages.currentPage()
+                    .getParameters()
+                    .get('sid');
+
+        practstud__c s = [
+            SELECT Id
+            FROM practstud__c
+            WHERE Id = :sid
+        ];
+
+        delete s;
+
+        loadStudents();
+    }
+}
+<apex:page controller="lwcstudent">
+
+    <apex:form >
+
+        <apex:pageBlock title="Student Management System">
+
+            <apex:pageMessages />
+
+            <apex:pageBlockSection columns="1">
+
+                <apex:inputField value="{!stu.name__c}" />
+
+                <apex:inputField value="{!stu.roll__c}" />
+
+                <apex:inputField value="{!stu.email__c}" />
+
+                <apex:inputField value="{!stu.marks__c}" />
+
+            </apex:pageBlockSection>
+
+            <apex:commandButton value="Save"
+                action="{!saveStudent}"
+                rerender="tableBlock"/>
+
+        </apex:pageBlock>
+
+        <!-- TABLE -->
+
+        <apex:pageBlock title="Student Records" id="tableBlock">
+
+            <apex:pageBlockTable value="{!stuList}" var="s">
+
+                <apex:column value="{!s.name__c}" />
+
+                <apex:column value="{!s.roll__c}" />
+
+                <apex:column value="{!s.email__c}" />
+
+                <apex:column value="{!s.marks__c}" />
+
+                <!-- EDIT -->
+
+                <apex:column >
+
+                    <apex:commandLink value="Edit"
+                        action="{!editStudent}">
+
+                        <apex:param name="sid"
+                            value="{!s.Id}" />
+
+                    </apex:commandLink>
+
+                </apex:column>
+
+                <!-- DELETE -->
+
+                <apex:column >
+
+                    <apex:commandLink value="Delete"
+                        action="{!deleteStudent}"
+                        rerender="tableBlock">
+
+                        <apex:param name="sid"
+                            value="{!s.Id}" />
+
+                    </apex:commandLink>
+
+                </apex:column>
+
+            </apex:pageBlockTable>
+
+        </apex:pageBlock>
+
+    </apex:form>
+
+</apex:page>
+
+
+
+
+STUDENT VALIDATION RULES
+
+Go to:
+
+Setup → Object Manager → Student → Validation Rules → New
+1. Marks Validation Rule
+Rule Name
+Marks_Check
+Formula
+OR(
+Marks__c < 0,
+Marks__c > 100
+)
+Error Message
+Marks should be between 0 and 100
+2. Roll Number Validation Rule
+Rule Name
+Roll_Number_Check
+Formula
+Roll_Number__c <= 0
+Error Message
+Roll Number must be greater than 0
+3. Student Name Validation Rule
+Rule Name
+Student_Name_Check
+Formula
+ISBLANK(Student_Name__c)
+Error Message
+Student Name cannot be blank
+4. Email Validation
+
+No validation rule needed if field type is:
+
+Email
+
+Salesforce automatically checks:
+
+@ symbol
+valid email format
+
+Example:
+
+abc@gmail.com ✔
+abcgmail.com ✘
+FACULTY VALIDATION RULES
+
+Go to:
+
+Setup → Object Manager → Faculty → Validation Rules → New
+1. Faculty Name Validation Rule
+Rule Name
+Faculty_Name_Check
+Formula
+LEN(Faculty_Name__c) < 3
+Error Message
+Faculty Name must contain at least 3 characters
+2. Faculty ID Validation Rule
+Rule Name
+Faculty_ID_Check
+Formula
+Faculty_ID__c <= 0
+Error Message
+Faculty ID must be greater than 0
+3. Faculty ID Unique
+
+This is NOT a validation rule.
+
+Do this:
+
+Faculty Object → Fields → Faculty_ID__c → Edit
+
+Tick:
+
+Unique
+
+Save.
+
+Now duplicate IDs are not allowed.
+
+4. Salary Validation Rule
+Rule Name
+Salary_Check
+Formula
+OR(
+Salary__c < 10000,
+Salary__c > 500000
+)
+Error Message
+Salary must be between 10,000 and 500,000
+5. Department Validation
+
+No validation rule needed.
+
+Create Department as:
+
+Picklist
+
+Values:
+
+HR
+IT
+Finance
+Science
+Commerce
+
+Picklist automatically forces selection from list.
+
+6. Joining Date Validation Rule
+Rule Name
+Joining_Date_Check
+Formula
+Joining_Date__c > TODAY()
+Error Message
+Joining Date cannot be future date
+
+public class lwcfaculty {
+
+    public practfaculty__c fac {get; set;}
+    public List<practfaculty__c> facList {get; set;}
+
+    public lwcfaculty() {
+
+        fac = new practfaculty__c();
+
+        loadFaculty();
+    }
+
+    // LOAD
+    public void loadFaculty() {
+
+        facList = [
+            SELECT Id,
+                   name__c,
+                   id__c,
+                   dept__c,
+                   jdate__c
+            FROM practfaculty__c
+        ];
+    }
+
+    // SAVE + UPDATE
+    public void saveFaculty() {
+
+        upsert fac;
+
+        ApexPages.addMessage(
+            new ApexPages.Message(
+                ApexPages.Severity.CONFIRM,
+                'Faculty Saved Successfully'
+            )
+        );
+
+        fac = new practfaculty__c();
+
+        loadFaculty();
+    }
+
+    // EDIT
+    public void editFaculty() {
+
+        Id fid = ApexPages.currentPage()
+                    .getParameters()
+                    .get('fid');
+
+        fac = [
+            SELECT Id,
+                   name__c,
+                   id__c,
+                   dept__c,
+                   jdate__c
+            FROM practfaculty__c
+            WHERE Id = :fid
+        ];
+    }
+
+    // DELETE
+    public void deleteFaculty() {
+
+        Id fid = ApexPages.currentPage()
+                    .getParameters()
+                    .get('fid');
+
+        practfaculty__c f = [
+            SELECT Id
+            FROM practfaculty__c
+            WHERE Id = :fid
+        ];
+
+        delete f;
+
+        loadFaculty();
+    }
+}
+<apex:page controller="lwcfaculty">
+
+    <apex:form >
+
+        <apex:pageBlock title="Faculty Management System">
+
+            <apex:pageMessages />
+
+            <apex:pageBlockSection columns="1">
+
+                <apex:inputField value="{!fac.name__c}" />
+
+                <apex:inputField value="{!fac.id__c}" />
+
+                <apex:inputField value="{!fac.dept__c}" />
+
+                <apex:inputField value="{!fac.jdate__c}" />
+
+            </apex:pageBlockSection>
+
+            <apex:commandButton value="Save"
+                action="{!saveFaculty}"
+                rerender="tableBlock"/>
+
+        </apex:pageBlock>
+
+        <!-- TABLE -->
+
+        <apex:pageBlock title="Faculty Records" id="tableBlock">
+
+            <apex:pageBlockTable value="{!facList}" var="f">
+
+                <apex:column value="{!f.name__c}" />
+
+                <apex:column value="{!f.id__c}" />
+
+                <apex:column value="{!f.dept__c}" />
+
+                <apex:column value="{!f.jdate__c}" />
+
+                <!-- EDIT -->
+
+                <apex:column >
+
+                    <apex:commandLink value="Edit"
+                        action="{!editFaculty}">
+
+                        <apex:param name="fid"
+                            value="{!f.Id}" />
+
+                    </apex:commandLink>
+
+                </apex:column>
+
+                <!-- DELETE -->
+
+                <apex:column >
+
+                    <apex:commandLink value="Delete"
+                        action="{!deleteFaculty}"
+                        rerender="tableBlock">
+
+                        <apex:param name="fid"
+                            value="{!f.Id}" />
+
+                    </apex:commandLink>
+
+                </apex:column>
+
+            </apex:pageBlockTable>
+
+        </apex:pageBlock>
+
+    </apex:form>
+
+</apex:page>
+
